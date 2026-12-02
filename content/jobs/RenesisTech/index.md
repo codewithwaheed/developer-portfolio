@@ -8,9 +8,9 @@ logo: '/logos/renesis.png'
 url: 'https://renesistech.com'
 ---
 
-- Engineered a distributed system using Kubernetes, Node.js, and PostgreSQL, enabling seamless scaling for 15,000+ concurrent users.
-- Developed 25+ full-stack features, integrating React, Redux, TypeScript, and Node.js, increasing application performance by 20%.
-- Built 40+ RESTful APIs and GraphQL endpoints, optimizing databases for 50% faster query performance.
-- Refactored and modernized legacy code, reducing codebase size by 20% and enhancing system stability.
-- Created 30+ responsive UIs using React, Redux, and Tailwind CSS, integrating WebSocket for real-time updates.
-- Automated CI/CD pipelines for 100+ releases using Jenkins, Docker, and Kubernetes, reducing production bugs by 40%.
+- Built a real-time virtual auction platform for physical art, combining Twilio video with a custom bidding system.
+- Scaled Node.js services on Kubernetes, using RabbitMQ for async messaging, to 15,000+ concurrent users.
+- Shipped 40+ REST and GraphQL APIs and 25+ full-stack features in 13 months.
+- Launched the NFT social module, lifting user retention by 15% in the first 3 months.
+- Replaced Redux with React Query, shrinking the codebase with no loss of features.
+- Automated CI/CD with Jenkins, Docker and Azure DevOps, reducing production bugs.

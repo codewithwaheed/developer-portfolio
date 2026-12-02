@@ -8,9 +8,10 @@ url: 'https://webwrite.co'
 date: '1'
 ---
 
-- Developed secure telemedicine platforms with Node.js, React, and PostgreSQL, increasing patient access by 35%.
-- Built RESTful APIs for EHR data integration, ensuring compliance with HL7 and FHIR standards.
-- Designed a microservices architecture with Node.js and Django, reducing API response times by 40%.
-- Created 25+ responsive patient portal UIs using React, Redux, and Material-UI, improving user satisfaction by 30%.
-- Optimized databases with PostgreSQL and MySQL, reducing response times by 60% while handling over 10 million records.
-- Worked with healthcare compliance teams to ensure HIPAA and GDPR compliance, securing sensitive patient data.
+- Launched a telehealth appointment platform on HIPAA-compliant architecture with React and Node.js.
+- Brought EHR APIs up to HL7/FHIR standards for interoperability across systems.
+- Designed microservices using Node.js and Django, reducing response times and enabling real-time analytics.
+- Integrated PayPal, Stripe, Braintree, Checkout.com and crypto wallets.
+- Tuned PostgreSQL and MySQL on 10M+ record tables, cutting query latency by 60%.
+- Built a class booking system for students and parents.
+- Led a team of 5+ developers and mentored junior engineers.
