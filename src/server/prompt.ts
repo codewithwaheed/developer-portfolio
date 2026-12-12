@@ -23,6 +23,7 @@ const APP_HELP: Record<keyof typeof appMeta, string> = {
   resume: 'resume PDF',
   terminal: 'a shell for exploring the site',
   settings: 'his skills and tech stack ("Models and tools"), plus theme settings',
+  arcade: 'Four in a Row, a game where the visitor plays against you (the agent)',
   agentlog: 'log of what the agent did',
 };
 

@@ -49,6 +49,10 @@ describe('runCommand', () => {
     expect(runCommand('sudo hire waheed', ctx).output.join(' ')).toMatch(/permission granted/i);
     expect(ctx.openApp).toHaveBeenCalledWith('consult');
   });
+  it('play opens four-in-a-row', () => {
+    runCommand('play', ctx);
+    expect(ctx.openApp).toHaveBeenCalledWith('arcade');
+  });
   it('clear and unknown', () => {
     expect(runCommand('clear', ctx).clear).toBe(true);
     expect(runCommand('rm -rf /', ctx).output[0]).toBe('command not found: rm');

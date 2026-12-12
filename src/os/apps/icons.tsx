@@ -1,6 +1,7 @@
 import {
   IconCalendar,
   IconCpu,
+  IconDeviceGamepad2,
   IconFileText,
   IconFileTypePdf,
   IconFolder,
@@ -25,6 +26,7 @@ const ICONS: Record<string, Icon> = {
   'terminal-2': IconTerminal2,
   settings: IconSettings,
   'list-details': IconListDetails,
+  'device-gamepad-2': IconDeviceGamepad2,
 };
 
 export function appIcon(id: AppId): Icon {

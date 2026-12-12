@@ -8,6 +8,7 @@ export type AppId =
   | 'resume'
   | 'terminal'
   | 'settings'
+  | 'arcade'
   | 'agentlog';
 
 export const APP_IDS: readonly AppId[] = [
@@ -20,6 +21,7 @@ export const APP_IDS: readonly AppId[] = [
   'resume',
   'terminal',
   'settings',
+  'arcade',
   'agentlog',
 ];
 
@@ -97,6 +99,13 @@ export const appMeta: Record<AppId, AppMeta> = {
     icon: 'settings',
     tint: ['#cbd5e1', '#64748b'],
     defaultSize: { w: 480, h: 420 },
+    inDock: true,
+  },
+  arcade: {
+    title: 'four-in-a-row',
+    icon: 'device-gamepad-2',
+    tint: ['#c4b5fd', '#f97316'],
+    defaultSize: { w: 520, h: 560 },
     inDock: true,
   },
   agentlog: {

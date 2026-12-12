@@ -14,6 +14,7 @@ import { PensieveApp } from '../apps/PensieveApp';
 import { MessagesApp } from '../apps/MessagesApp';
 import { SettingsApp } from '../apps/SettingsApp';
 import { TerminalApp } from '../apps/TerminalApp';
+import { FourInARowApp } from '../apps/FourInARowApp';
 import { Wallpaper } from './Wallpaper';
 import { MenuBar } from './MenuBar';
 import { DesktopIcons } from './DesktopIcons';
@@ -56,6 +57,8 @@ function renderApp(id: AppId, content: PortfolioContent) {
       return <SettingsApp skills={content.about.skills} />;
     case 'terminal':
       return <TerminalApp content={content} />;
+    case 'arcade':
+      return <FourInARowApp />;
     case 'agentlog':
       return <AgentLog />;
   }

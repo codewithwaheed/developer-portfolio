@@ -20,6 +20,7 @@ const HELP = [
   '  ls              list the desktop',
   '  cat me.md       read the about text',
   '  open <app>      open an app (e.g. open projects)',
+  '  play            play Four in a Row against the agent',
   '  clear           clear the screen',
 ];
 
@@ -71,6 +72,9 @@ export function runCommand(input: string, ctx: TerminalContext): CommandResult {
       ctx.openApp(id);
       return { output: [`opening ${appMeta[id].title}...`] };
     }
+    case 'play':
+      ctx.openApp('arcade');
+      return { output: ['loading four-in-a-row... good luck.'] };
     case 'sudo':
       if (args.join(' ') === 'hire waheed') {
         ctx.openApp('consult');

@@ -265,6 +265,12 @@ function buildIntents(c: PortfolioContent): Intent[] {
       "Here's the terminal, a text way to explore the portfolio.",
     ),
     simple(
+      'arcade',
+      ['game', 'games', 'play', 'arcade', 'bored'],
+      'arcade',
+      "Let's play Four in a Row. You're orange, I'm violet, and you go first. Pick a difficulty if you want me to go easy on you.",
+    ),
+    simple(
       'settings',
       ['settings', 'preferences', 'theme', 'appearance', 'wallpaper'],
       'settings',
