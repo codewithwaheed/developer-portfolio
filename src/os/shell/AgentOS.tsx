@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useCallback, useEffect, useState } from 'react';
+import { useMemo, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import type { PortfolioContent } from '@/content/types';
 import { useOS } from '../store';
@@ -11,7 +11,7 @@ import { ProjectsApp } from '../apps/ProjectsApp';
 import { ResumeApp } from '../apps/ResumeApp';
 import { ConsultApp } from '../apps/ConsultApp';
 import { PensieveApp } from '../apps/PensieveApp';
-import { MessagesApp } from '../apps/MessagesApp';
+import { ContactApp } from '../apps/ContactApp';
 import { SettingsApp } from '../apps/SettingsApp';
 import { TerminalApp } from '../apps/TerminalApp';
 import { FourInARowApp } from '../apps/FourInARowApp';
@@ -30,7 +30,7 @@ import { useAgent } from '@/agent/agentStore';
 import { runAgentPlan } from '@/agent/run';
 import { ask, setAskContent, FALLBACK_SUGGESTIONS } from '@/agent/client';
 import { memory, DEFAULT_CHIPS } from '@/agent/memory';
-import { TOUR } from '@/agent/tour';
+import { INTRO, TOUR } from '@/agent/tour';
 import { AgentBar } from '@/agent/ui/AgentBar';
 import { AgentLog } from '@/agent/ui/AgentLog';
 import { GhostCursor } from '@/agent/ui/GhostCursor';
@@ -52,7 +52,7 @@ function renderApp(id: AppId, content: PortfolioContent) {
     case 'pensieve':
       return <PensieveApp posts={content.posts} />;
     case 'messages':
-      return <MessagesApp />;
+      return <ContactApp />;
     case 'settings':
       return <SettingsApp skills={content.about.skills} />;
     case 'terminal':
@@ -63,6 +63,9 @@ function renderApp(id: AppId, content: PortfolioContent) {
       return <AgentLog />;
   }
 }
+
+/** How long the desktop sits still after the lock before the agent opens me.md. */
+const INTRO_DELAY_MS = 1200;
 
 function prefersReducedMotion(): boolean {
   return (
@@ -186,8 +189,25 @@ export function AgentOS({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content.posts]);
 
+  // Each time the lock screen goes away, the agent opens me.md after a short pause, so
+  // visitors meet Waheed first. Skipped if they already opened something or asked the
+  // agent, and on deep links (those skip the lock). `agentos.autoIntro: false` turns it off.
+  const wokeFromLock = useRef(false);
+  useEffect(() => {
+    if (phase !== 'desktop' || !wokeFromLock.current) return;
+    wokeFromLock.current = false;
+    if (safeStorage.get<boolean>('agentos.autoIntro', true) === false) return;
+    const timer = setTimeout(() => {
+      if (useOS.getState().windows.length > 0) return;
+      if (useAgent.getState().status !== 'idle') return;
+      void runAgentPlan(INTRO, { showLog: false });
+    }, INTRO_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
   const onBootDone = useCallback(() => setPhase('lock'), []);
   const onWake = useCallback(() => {
+    wokeFromLock.current = true;
     play('wake');
     setPhase('desktop');
   }, []);

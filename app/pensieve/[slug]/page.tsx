@@ -10,12 +10,13 @@ type Params = { slug: string };
 
 export async function generateStaticParams(): Promise<Params[]> {
   const { posts } = await getContent();
-  return posts.map((p) => ({ slug: p.slug }));
+  // Medium articles have no page here: their text (and canonical URL) lives on Medium.
+  return posts.filter((p) => !p.external).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const post = await getPost((await params).slug);
-  if (!post) return {};
+  if (!post || post.external) return {};
   return {
     title: post.title,
     description: post.description,
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function PostPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const [content, post] = await Promise.all([getContent(), getPost(slug)]);
-  if (!post) notFound();
+  if (!post || post.external) notFound();
   return (
     <>
       <noscript>

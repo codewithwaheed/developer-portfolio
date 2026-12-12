@@ -1,5 +1,14 @@
 import type { AgentAction } from './actions';
 
+/** After the lock screen: the agent opens Waheed's intro so visitors meet him first. */
+export const INTRO: AgentAction[] = [
+  { type: 'open_app', app: 'me' },
+  {
+    type: 'say',
+    text: "Hi, I'm Waheed's agent. Here's his intro. Ask me anything below, or let me give you a quick tour.",
+  },
+];
+
 /** The "Let the agent drive" walkthrough: me, experience, projects (featured first), consult. */
 export const TOUR: AgentAction[] = [
   { type: 'open_app', app: 'me' },

@@ -1,4 +1,5 @@
 import {
+  IconAddressBook,
   IconCalendar,
   IconCpu,
   IconDeviceGamepad2,
@@ -6,7 +7,6 @@ import {
   IconFileTypePdf,
   IconFolder,
   IconListDetails,
-  IconMessageCircle,
   IconNotebook,
   IconSettings,
   IconTerminal2,
@@ -21,12 +21,12 @@ const ICONS: Record<string, Icon> = {
   folder: IconFolder,
   calendar: IconCalendar,
   notebook: IconNotebook,
-  'message-circle': IconMessageCircle,
   'file-type-pdf': IconFileTypePdf,
   'terminal-2': IconTerminal2,
   settings: IconSettings,
   'list-details': IconListDetails,
   'device-gamepad-2': IconDeviceGamepad2,
+  'address-book': IconAddressBook,
 };
 
 export function appIcon(id: AppId): Icon {

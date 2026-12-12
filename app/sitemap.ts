@@ -7,9 +7,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${siteConfig.url}/` },
     { url: `${siteConfig.url}/classic` },
-    ...posts.map((p) => ({
-      url: `${siteConfig.url}/pensieve/${p.slug}`,
-      lastModified: new Date(p.date),
-    })),
+    ...posts
+      .filter((p) => !p.external)
+      .map((p) => ({
+        url: `${siteConfig.url}/pensieve/${p.slug}`,
+        lastModified: new Date(p.date),
+      })),
   ];
 }

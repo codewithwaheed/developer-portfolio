@@ -74,8 +74,8 @@ export const appMeta: Record<AppId, AppMeta> = {
     inDock: true,
   },
   messages: {
-    title: 'messages',
-    icon: 'message-circle',
+    title: 'contact',
+    icon: 'address-book',
     tint: ['#86efac', '#22c55e'],
     defaultSize: { w: 420, h: 540 },
     inDock: true,

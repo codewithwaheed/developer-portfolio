@@ -132,6 +132,9 @@ async function loadPosts(): Promise<Post[]> {
         date: dateStr(data.date),
         tags: data.tags ?? [],
         html: await toHtml(content),
+        ...(typeof data.external === 'string' ? { external: data.external } : {}),
+        ...(typeof data.readTime === 'number' ? { readTime: data.readTime } : {}),
+        ...(typeof data.publication === 'string' ? { publication: data.publication } : {}),
       } satisfies Post;
     }),
   );

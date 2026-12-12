@@ -38,6 +38,7 @@ export interface OSActions {
   openProject(id: string): void;
   closeProject(): void;
   openPost(slug: string): void;
+  closePost(): void;
 }
 
 const MENU_BAR = 28;
@@ -116,6 +117,9 @@ export const useOS = create<OSState & OSActions>()((set) => ({
       return {
         windows,
         focused: s.focused === id ? topVisible(windows) : s.focused,
+        // Reopening an app starts at its list, not at the item it last showed.
+        ...(id === 'projects' ? { openProjectId: undefined } : {}),
+        ...(id === 'pensieve' ? { openPostSlug: undefined } : {}),
       };
     }),
 
@@ -161,6 +165,7 @@ export const useOS = create<OSState & OSActions>()((set) => ({
   openProject: (id) => set({ openProjectId: id }),
   closeProject: () => set({ openProjectId: undefined }),
   openPost: (slug) => set({ openPostSlug: slug }),
+  closePost: () => set({ openPostSlug: undefined }),
 }));
 
 export function resetOS(): void {

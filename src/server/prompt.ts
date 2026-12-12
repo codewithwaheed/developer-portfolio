@@ -19,7 +19,8 @@ const APP_HELP: Record<keyof typeof appMeta, string> = {
   projects: 'project gallery (filterable by tag or company)',
   consult: 'book a consultation call',
   pensieve: 'blog posts',
-  messages: 'contact: email and social links',
+  messages:
+    'contact: LinkedIn and email (his fastest channels), book a call, resume download, other socials',
   resume: 'resume PDF',
   terminal: 'a shell for exploring the site',
   settings: 'his skills and tech stack ("Models and tools"), plus theme settings',

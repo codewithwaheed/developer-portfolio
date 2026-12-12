@@ -197,9 +197,9 @@ function buildIntents(c: PortfolioContent): Intent[] {
     ),
     simple(
       'contact',
-      ['contact', 'email', 'reach', 'message', 'touch', 'talk'],
+      ['contact', 'email', 'reach', 'message', 'touch', 'talk', 'linkedin', 'connect'],
       'messages',
-      "You can reach Waheed by email or on his socials — they're all in the messages window I just opened. If it's about a project, booking a call is the fastest route.",
+      'The fastest way to reach Waheed is LinkedIn or email — both are at the top of the contact window I just opened. You can also book a call or grab his resume from there.',
     ),
     simple(
       'resume',

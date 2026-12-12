@@ -84,7 +84,7 @@ export function SeoSections({ content }: { content: Content }) {
           <ul className="mt-3 space-y-2">
             {content.posts.map((post) => (
               <li key={post.slug}>
-                <a href={`/pensieve/${post.slug}`} className={link}>
+                <a href={post.external ?? `/pensieve/${post.slug}`} className={link}>
                   {post.title}
                 </a>
                 <span className="ml-2 text-sm text-[var(--fg-faint)]">{post.date}</span>

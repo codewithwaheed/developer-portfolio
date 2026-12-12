@@ -91,7 +91,9 @@ describe('matchIntent', () => {
     for (const w of ['with', 'from', 'that', 'using', 'dark', 'error', 'docker']) {
       expect(matchIntent(w, c)?.id ?? '').not.toMatch(/^post-/);
     }
-    expect(matchIntent('the docker compose post', c)?.id).toBe('post-docker-compose-error');
+    expect(matchIntent('the rate limiting middleware post', c)?.id).toBe(
+      'post-rate-limiting-middleware-express',
+    );
   });
 
   it('prefers the more specific intent on a tie', () => {

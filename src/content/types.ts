@@ -46,6 +46,12 @@ export interface Post {
   date: string;
   tags: string[];
   html: string;
+  /** Set for articles published elsewhere (Medium): the post links out instead of hosting the text. */
+  external?: string;
+  /** Minutes, as the publisher reports it. */
+  readTime?: number;
+  /** A Medium publication the article ran in, e.g. JavaScript in Plain English. */
+  publication?: string;
 }
 
 export interface About {

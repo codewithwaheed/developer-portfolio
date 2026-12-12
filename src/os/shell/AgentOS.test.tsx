@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { AgentOS } from './AgentOS';
 import { resetOS, useOS } from '../store';
@@ -23,12 +23,39 @@ afterEach(() => {
 });
 
 describe('AgentOS lock flow', () => {
-  it('wakes on Enter without opening any app behind the lock', async () => {
+  it('after the lock goes away, the agent opens me.md after a pause', async () => {
     render(<AgentOS content={content} />);
     const lock = await screen.findByRole('dialog', { name: 'Lock screen' });
     expect(useOS.getState().windows).toHaveLength(0);
     fireEvent.keyDown(lock, { key: 'Enter' });
     expect(screen.queryByRole('dialog', { name: 'Lock screen' })).toBeNull();
+    // Not straight away: the desktop shows first.
+    await new Promise((r) => setTimeout(r, 500));
+    expect(useOS.getState().windows).toHaveLength(0);
+    await vi.waitFor(() => expect(useOS.getState().windows.map((w) => w.id)).toContain('me'), {
+      timeout: 4000,
+    });
+    // The intro never opens agent.log.
+    expect(useOS.getState().windows.map((w) => w.id)).not.toContain('agentlog');
+  });
+
+  it('skips the intro if the visitor opens something first', async () => {
+    render(<AgentOS content={content} />);
+    fireEvent.keyDown(await screen.findByRole('dialog', { name: 'Lock screen' }), {
+      key: 'Enter',
+    });
+    act(() => useOS.getState().openApp('projects'));
+    await new Promise((r) => setTimeout(r, 1800));
+    expect(useOS.getState().windows.map((w) => w.id)).toEqual(['projects']);
+  });
+
+  it('can be switched off', async () => {
+    window.localStorage.setItem('agentos.autoIntro', 'false');
+    render(<AgentOS content={content} />);
+    fireEvent.keyDown(await screen.findByRole('dialog', { name: 'Lock screen' }), {
+      key: 'Enter',
+    });
+    await new Promise((r) => setTimeout(r, 1800));
     expect(useOS.getState().windows).toHaveLength(0);
   });
 });

@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Post } from '@/content/types';
 import { siteConfig } from '@/config/site';
 import { resetOS, useOS } from '../store';
 import { PensieveApp } from './PensieveApp';
-import { MessagesApp } from './MessagesApp';
+import { ContactApp } from './ContactApp';
 import { SettingsApp } from './SettingsApp';
 import { ConsultApp } from './ConsultApp';
 
@@ -30,15 +30,32 @@ describe('utility apps', () => {
     expect(useOS.getState().openPostSlug).toBe('a');
   });
 
-  it('messages has mailto and safe social links', () => {
-    render(<MessagesApp />);
-    expect(screen.getByRole('link', { name: siteConfig.email })).toHaveAttribute(
+  it('contact leads with LinkedIn and email, with safe links', () => {
+    render(<ContactApp />);
+    const li = screen.getByRole('link', { name: /Message on LinkedIn/ });
+    expect(li.getAttribute('href')).toMatch(/linkedin\.com/);
+    expect(li).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByRole('link', { name: /Send an email/ })).toHaveAttribute(
       'href',
       `mailto:${siteConfig.email}`,
     );
     const gh = screen.getByRole('link', { name: 'GitHub' });
     expect(gh).toHaveAttribute('target', '_blank');
     expect(gh).toHaveAttribute('rel', 'noopener noreferrer');
+    // LinkedIn is not repeated under Elsewhere.
+    expect(screen.queryByRole('link', { name: 'Linkedin' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume.pdf');
+  });
+
+  it('contact copies the email and opens the booking app', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<ContactApp />);
+    fireEvent.click(screen.getByRole('button', { name: 'Copy email address' }));
+    expect(writeText).toHaveBeenCalledWith(siteConfig.email);
+    expect(await screen.findByRole('button', { name: 'Email copied' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Book a call' }));
+    expect(useOS.getState().windows.map((w) => w.id)).toContain('consult');
   });
 
   it('settings switches default on and toggle', () => {

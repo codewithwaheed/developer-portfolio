@@ -70,7 +70,13 @@ function showAgentLog(slot?: Slot) {
  */
 export async function runAgentPlan(
   actions: AgentAction[],
-  opts: { startTour?: () => void; signal?: AbortSignal; initialLog?: string[] } = {},
+  opts: {
+    startTour?: () => void;
+    signal?: AbortSignal;
+    initialLog?: string[];
+    /** Open agent.log beside the apps (desktop). Default true. */
+    showLog?: boolean;
+  } = {},
 ): Promise<'done' | 'interrupted'> {
   const agent = useAgent.getState();
   // On a phone only the last app of a run of opens is ever visible, so skip the flicker.
@@ -99,7 +105,7 @@ export async function runAgentPlan(
   const reducedMotion = prefersReducedMotion();
   const os = useOS.getState();
   // A plan that opens several apps lays them out side by side so the desktop looks full.
-  const showLog = !mobile && actions.some((a) => a.type !== 'say');
+  const showLog = !mobile && opts.showLog !== false && actions.some((a) => a.type !== 'say');
   const ids = appsOf(actions);
   const slots = mobile
     ? {}

@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'motion/react';
 import { IconChevronLeft, IconVolume, IconVolumeOff } from '@tabler/icons-react';
 import { siteConfig } from '@/config/site';
 import { isMuted, play, setMuted, subscribeMuted } from '@/sound/sound';
@@ -11,10 +18,16 @@ import { AppGlyph } from '../apps/icons';
 import { formatClock } from '../shell/clock';
 import { StatusDot, useAvailability } from '../shell/AvailabilityPill';
 import { useNow } from '../shell/useNow';
+import { useMobileHistory } from './useMobileHistory';
 
 const SPRING = { type: 'spring', stiffness: 380, damping: 34, mass: 0.9 } as const;
 const COLUMNS = 4;
 const CLOCK_TICK_MS = 30_000;
+/** Width of the strip at each screen edge where a swipe-back can start. */
+const EDGE_PX = 22;
+/** How far (as a share of the screen) a swipe must travel to count, unless it is a flick. */
+const SWIPE_SHARE = 0.32;
+const FLICK_PX_PER_MS = 0.5;
 
 /** The files that sit on the desktop come first, then every dock app. */
 const HOME_APPS: AppId[] = ['me', 'resume', ...APP_IDS.filter((id) => appMeta[id].inDock)];
@@ -46,6 +59,7 @@ export function MobileShell({ agentStatus, renderApp }: Props) {
   const windows = useOS((s) => s.windows);
   const top = topWindow(windows);
   const reduce = useReducedMotion() ?? false;
+  const { goBack } = useMobileHistory();
 
   // Single-app model: whatever opens an app (a tap, the agent, a link inside an app),
   // every other window closes, so Back always lands on the home screen.
@@ -68,7 +82,7 @@ export function MobileShell({ agentStatus, renderApp }: Props) {
       <HomeScreen covered={top !== null} reduce={reduce} />
       <AnimatePresence>
         {top && (
-          <AppView key={top.id} id={top.id} reduce={reduce}>
+          <AppView key={top.id} id={top.id} reduce={reduce} onSwipeBack={goBack}>
             {renderApp(top.id)}
           </AppView>
         )}
@@ -180,10 +194,43 @@ function HomeScreen({ covered, reduce }: { covered: boolean; reduce: boolean }) 
   );
 }
 
-function AppView({ id, reduce, children }: { id: AppId; reduce: boolean; children: ReactNode }) {
+function AppView({
+  id,
+  reduce,
+  onSwipeBack,
+  children,
+}: {
+  id: AppId;
+  reduce: boolean;
+  onSwipeBack(since: number): void;
+  children: ReactNode;
+}) {
   const closeApp = useOS((s) => s.closeApp);
   const ref = useRef<HTMLDivElement>(null);
   const title = appMeta[id].title;
+  // Sideways offset while a finger drags the app in from an edge.
+  const dragX = useMotionValue(0);
+  const dragFade = useTransform(dragX, (x) => 1 - Math.min(Math.abs(x) / 900, 0.35));
+
+  // A swipe that only leaves a detail inside the app (a project) keeps this view, so
+  // bring it back to centre once the detail has gone; closing the app needs nothing.
+  const swipeBack = (since: number) => {
+    const s0 = useOS.getState();
+    const inner =
+      (id === 'projects' && Boolean(s0.openProjectId)) ||
+      (id === 'pensieve' && Boolean(s0.openPostSlug));
+    onSwipeBack(since);
+    if (!inner) return;
+    const settle = () => {
+      off();
+      clearTimeout(timer);
+      dragX.set(0);
+    };
+    const off = useOS.subscribe(
+      (s) => !(id === 'projects' ? s.openProjectId : s.openPostSlug) && settle(),
+    );
+    const timer = setTimeout(settle, 600);
+  };
 
   useEffect(() => {
     play('open');
@@ -206,7 +253,7 @@ function AppView({ id, reduce, children }: { id: AppId; reduce: boolean; childre
       aria-label={title}
       tabIndex={-1}
       data-window={id}
-      style={{ inset: 0 }}
+      style={{ inset: 0, x: dragX, opacity: dragFade }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
           e.stopPropagation();
@@ -221,6 +268,8 @@ function AppView({ id, reduce, children }: { id: AppId; reduce: boolean; childre
       transition={reduce ? { duration: 0 } : SPRING}
       className="glass glass-strong fixed z-[900] flex flex-col rounded-none border-0 pt-11 outline-none"
     >
+      <EdgeSwipe side="left" x={dragX} reduce={reduce} onBack={swipeBack} />
+      <EdgeSwipe side="right" x={dragX} reduce={reduce} onBack={swipeBack} />
       <div className="flex h-12 shrink-0 items-center gap-2 px-2">
         <button
           type="button"
@@ -239,5 +288,75 @@ function AppView({ id, reduce, children }: { id: AppId; reduce: boolean; childre
         {children}
       </div>
     </motion.div>
+  );
+}
+
+/**
+ * An invisible strip on one screen edge. Dragging inward from it pulls the app along
+ * with the finger; letting go far enough (or with a flick) steps back, like iOS.
+ */
+function EdgeSwipe({
+  side,
+  x,
+  reduce,
+  onBack,
+}: {
+  side: 'left' | 'right';
+  x: ReturnType<typeof useMotionValue<number>>;
+  reduce: boolean;
+  onBack(since: number): void;
+}) {
+  const start = useRef<{ x: number; y: number; t: number; id: number; at: number } | null>(null);
+  const sign = side === 'left' ? 1 : -1;
+
+  const reset = () => {
+    start.current = null;
+    if (reduce) x.set(0);
+    else animate(x, 0, SPRING);
+  };
+
+  return (
+    <div
+      aria-hidden
+      data-edge-swipe={side}
+      className="absolute top-[92px] bottom-0 z-10"
+      style={{ [side]: 0, width: EDGE_PX, touchAction: 'none' }}
+      onPointerDown={(e) => {
+        if (e.pointerType === 'mouse') return;
+        start.current = {
+          x: e.clientX,
+          y: e.clientY,
+          t: e.timeStamp,
+          id: e.pointerId,
+          at: performance.now(),
+        };
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        const s = start.current;
+        if (!s || s.id !== e.pointerId || reduce) return;
+        // Only inward travel moves the app; outward is clamped at zero.
+        x.set(Math.max(0, (e.clientX - s.x) * sign) * sign);
+      }}
+      onPointerUp={(e) => {
+        const s = start.current;
+        if (!s || s.id !== e.pointerId) return;
+        const dx = (e.clientX - s.x) * sign;
+        const dy = Math.abs(e.clientY - s.y);
+        const speed = dx / Math.max(1, e.timeStamp - s.t);
+        const far = dx > window.innerWidth * SWIPE_SHARE;
+        const flick = dx > 40 && speed > FLICK_PX_PER_MS;
+        start.current = null;
+        if ((far || flick) && dx > dy) {
+          haptic();
+          play('close');
+          if (reduce) onBack(s.at);
+          else animate(x, sign * window.innerWidth, { duration: 0.18 }).then(() => onBack(s.at));
+        } else {
+          reset();
+        }
+      }}
+      onPointerCancel={reset}
+    />
   );
 }

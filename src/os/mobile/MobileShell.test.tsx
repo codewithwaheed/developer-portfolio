@@ -20,6 +20,8 @@ const icon = (id: string) => document.querySelector(`[data-app-icon="${id}"]`) a
 beforeEach(() => {
   window.localStorage.clear();
   window.localStorage.setItem('agentos.booted', 'true');
+  // These tests start from the home screen, so skip the first-visit me.md.
+  window.localStorage.setItem('agentos.autoIntro', 'false');
   window.history.replaceState(null, '', '/');
   // A phone: the mobile query matches, reduced motion does not.
   vi.stubGlobal(
