@@ -136,7 +136,7 @@ export function FitCard({
         <button
           type="button"
           onClick={() => useOS.getState().openApp('consult')}
-          className="flex h-7 items-center gap-1 rounded-full bg-[var(--accent)] px-3 text-[12px] font-medium text-white hover:brightness-110"
+          className="flex h-7 items-center gap-1 rounded-full bg-[var(--accent-solid)] px-3 text-[12px] font-medium text-white hover:brightness-110"
         >
           <IconCalendarEvent aria-hidden size={13} />
           Book a call
@@ -162,7 +162,7 @@ function Bubble({
     const long = m.text.length > 280;
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[var(--accent)] px-3 py-2 text-[13px] whitespace-pre-wrap text-white">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-[var(--accent-solid)] px-3 py-2 text-[13px] whitespace-pre-wrap text-white">
           {long
             ? `${m.text.slice(0, 260)}… (${m.text.length.toLocaleString()} characters)`
             : m.text}

@@ -286,7 +286,7 @@ function buildIntents(c: PortfolioContent): Intent[] {
       'hello',
       ['hello', 'hey', 'hi', 'hiya', 'howdy', 'greetings', 'yo'],
       null,
-      "Hey! 👋 I'm the agent running Waheed's portfolio. Ask me anything about his work, paste a job description to check his fit, or hit Let the agent drive for a tour.",
+      "Hey! 👋 I'm the agent running Waheed's portfolio. Ask me anything about his work, paste a job description to check his fit, or hit Auto-tour and I'll show you around.",
     ),
     simple(
       'help',

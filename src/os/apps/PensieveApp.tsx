@@ -101,7 +101,7 @@ function Article({ p }: { p: Post }) {
             href={p.external}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-solid)] px-4 py-2 text-sm font-medium text-white"
           >
             Read on Medium
             <IconArrowUpRight aria-hidden size={16} />

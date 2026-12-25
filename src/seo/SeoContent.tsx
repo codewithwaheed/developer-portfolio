@@ -1,4 +1,5 @@
 import type { PortfolioContent } from '@/content/types';
+import { projectLinks, projectPath } from '@/content/projectPage';
 import { siteConfig } from '@/config/site';
 
 type Content = Pick<PortfolioContent, 'about' | 'jobs' | 'projects' | 'posts'>;
@@ -6,19 +7,23 @@ type Content = Pick<PortfolioContent, 'about' | 'jobs' | 'projects' | 'posts'>;
 const h2 = 'mt-10 text-xl font-semibold text-[var(--fg)]';
 const link = 'text-[var(--accent)] underline underline-offset-2';
 
-export function SeoSections({ content }: { content: Content }) {
-  const jobs = [...content.jobs].sort((a, b) => b.order - a.order);
+/** The homepage's plain HTML: what crawlers, screen readers and no-JS visitors get. */
+export function SeoContent({ content }: { content: Content }) {
   const featured = content.projects.filter((p) => p.featured);
   return (
-    <>
+    <main className="mx-auto max-w-2xl px-5 py-10 text-[var(--fg)]">
+      <h1 className="text-3xl font-semibold">{siteConfig.name}</h1>
+      <p className="mt-1 text-[var(--fg-muted)]">{siteConfig.title}</p>
+
       <section aria-labelledby="seo-about">
         <h2 id="seo-about" className={h2}>
           About
         </h2>
         <div
-          className="mt-3 space-y-3 leading-relaxed text-[var(--fg-muted)] [&_a]:text-[var(--accent)]"
+          className="mt-3 space-y-3 leading-relaxed text-[var(--fg-muted)] [&_a]:text-[var(--accent)] [&_a]:underline"
           dangerouslySetInnerHTML={{ __html: content.about.html }}
         />
+        <p className="mt-3 text-[var(--fg-muted)]">{content.about.skills.join(', ')}</p>
       </section>
 
       <section aria-labelledby="seo-experience">
@@ -26,7 +31,7 @@ export function SeoSections({ content }: { content: Content }) {
           Experience
         </h2>
         <ul className="mt-3 space-y-6">
-          {jobs.map((job) => (
+          {content.jobs.map((job) => (
             <li key={job.slug}>
               <h3 className="font-medium text-[var(--fg)]">
                 {job.title} ·{' '}
@@ -54,22 +59,22 @@ export function SeoSections({ content }: { content: Content }) {
         <ul className="mt-3 space-y-5">
           {featured.map((p) => (
             <li key={p.id}>
-              <h3 className="font-medium text-[var(--fg)]">{p.title}</h3>
+              <h3 className="font-medium text-[var(--fg)]">
+                <a href={projectPath(p)} className={link}>
+                  {p.title}
+                </a>
+              </h3>
               <div
-                className="text-[var(--fg-muted)] [&_a]:text-[var(--accent)]"
+                className="text-[var(--fg-muted)]"
                 dangerouslySetInnerHTML={{ __html: p.description }}
               />
               <p className="mt-1 flex gap-4 text-sm">
-                {p.github && (
-                  <a href={p.github} className={link}>
-                    Source
+                {projectLinks(p).map((l) => (
+                  <a key={l.href} href={l.href} className={link}>
+                    {l.label}
+                    <span className="sr-only">: {p.title}</span>
                   </a>
-                )}
-                {p.external && (
-                  <a href={p.external} className={link}>
-                    {p.cta ?? 'Visit'}
-                  </a>
-                )}
+                ))}
               </p>
             </li>
           ))}
@@ -112,22 +117,17 @@ export function SeoSections({ content }: { content: Content }) {
             </li>
           ))}
           <li>
+            <a href="/resume.pdf" className={link}>
+              Resume (PDF)
+            </a>
+          </li>
+          <li>
             <a href={siteConfig.bookingUrl} className={link}>
               Book a free consultation
             </a>
           </li>
         </ul>
       </section>
-    </>
-  );
-}
-
-export function SeoContent({ content }: { content: Content }) {
-  return (
-    <main className="mx-auto max-w-2xl px-5 py-10 text-[var(--fg)]">
-      <h1 className="text-3xl font-semibold">{siteConfig.name}</h1>
-      <p className="mt-1 text-[var(--fg-muted)]">{siteConfig.title}</p>
-      <SeoSections content={content} />
     </main>
   );
 }

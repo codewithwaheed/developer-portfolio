@@ -117,7 +117,7 @@ export function AvailabilityPill({ now }: { now: Date | null }) {
                   useOS.getState().openApp('consult');
                   setOpen(false);
                 }}
-                className="h-7 rounded-lg bg-[var(--accent)] px-3 text-[12.5px] font-medium text-white hover:brightness-110"
+                className="h-7 rounded-lg bg-[var(--accent-solid)] px-3 text-[12.5px] font-medium text-white hover:brightness-110"
               >
                 Book a call
               </button>

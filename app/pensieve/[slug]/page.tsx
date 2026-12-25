@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getContent, getPost } from '@/content/load';
 import { baseOpenGraph } from '@/seo/metadata';
 import { AgentOS } from '@/os/shell/AgentOS';
+import { NoScriptShell } from '@/seo/NoScriptShell';
 import { HideWhenHydrated } from '@/seo/HideWhenHydrated';
 
 type Params = { slug: string };
@@ -41,11 +42,7 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
   if (!post || post.external) notFound();
   return (
     <>
-      <noscript>
-        <style>
-          {'.agentos-root{display:none}html,body{overflow:auto!important;height:auto!important}'}
-        </style>
-      </noscript>
+      <NoScriptShell />
       <AgentOS content={content} initialDeepLink={{ app: 'pensieve', post: post.slug }} />
       <HideWhenHydrated>
         <main className="mx-auto max-w-2xl px-5 py-10 text-[var(--fg)]">

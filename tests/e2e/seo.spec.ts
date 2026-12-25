@@ -52,6 +52,7 @@ test('sitemap and robots', async ({ request }) => {
   expect(sitemap.ok()).toBe(true);
   const xml = await sitemap.text();
   expect(xml).toContain('/classic');
+  expect(xml).toContain('/projects/vaffa-cosmo');
   // Medium articles live on Medium, so no pensieve pages are listed.
   expect(xml).not.toContain('/pensieve/');
   const robots = await request.get('/robots.txt');
@@ -62,13 +63,43 @@ test('home has canonical and og metadata', async ({ request }) => {
   const html = await (await request.get('/')).text();
   expect(html).toContain('Waheed Ahmed · Staff Software Engineer');
   expect(html).toContain('rel="canonical"');
-  expect(html).toContain('og.png');
+  expect(html).toContain('application/ld+json');
+  expect(html).toContain('site.webmanifest');
+});
+
+test('social previews are real 1200x630 PNGs', async ({ request }) => {
+  for (const path of ['/og', '/og/vaffa-cosmo']) {
+    const res = await request.get(path);
+    expect(res.headers()['content-type']).toContain('image/png');
+    const png = await res.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  }
+});
+
+test('llms.txt describes the whole portfolio', async ({ request }) => {
+  const text = await (await request.get('/llms.txt')).text();
+  expect(text).toContain('# Waheed Ahmed');
+  expect(text).toContain('## Experience');
+  expect(text).toContain('/projects/vaffa-cosmo');
+});
+
+test('security headers are set', async ({ request }) => {
+  const h = (await request.get('/')).headers();
+  expect(h['x-content-type-options']).toBe('nosniff');
+  expect(h['content-security-policy']).toContain("frame-ancestors 'self'");
+  expect(h['x-powered-by']).toBeUndefined();
+});
+
+test('unknown pages are a helpful 404', async ({ page }) => {
+  const res = await page.goto('/projects/nope');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole('link', { name: 'Open AgentOS' })).toBeVisible();
 });
 
 for (const path of ['/', '/classic']) {
   test(`${path} keeps og:image and og:site_name`, async ({ request }) => {
     const html = await (await request.get(path)).text();
-    expect(html).toMatch(/<meta property="og:image" content="[^"]*og\.png"/);
+    expect(html).toMatch(/<meta property="og:image" content="[^"]*\/og"/);
     expect(html).toContain('property="og:site_name"');
   });
 }

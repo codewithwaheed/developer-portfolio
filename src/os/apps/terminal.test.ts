@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PortfolioContent } from '@/content/types';
-import { runCommand } from './terminal';
+import { complete, runCommand } from './terminal';
 
 const content = {
   about: { html: '<p>I build <b>agents</b>.</p>', skills: ['ts'], photo: '/p.jpg' },
@@ -57,5 +57,48 @@ describe('runCommand', () => {
     expect(runCommand('clear', ctx).clear).toBe(true);
     expect(runCommand('rm -rf /', ctx).output[0]).toBe('command not found: rm');
     expect(runCommand('   ', ctx).output).toEqual([]);
+  });
+});
+
+describe('projects, theme and completion', () => {
+  const full = {
+    ...content,
+    projects: [
+      {
+        id: 'zorxstatemanagement',
+        title: 'Zorx - State Management Library',
+        description: '<p>Tiny store.</p>',
+        tech: ['React.js'],
+        tags: ['web'],
+        featured: false,
+        date: '',
+      },
+    ],
+  } as PortfolioContent;
+
+  it('lists, reads and opens projects by slug', () => {
+    const c = { openApp: vi.fn(), openProject: vi.fn(), content: full };
+    expect(runCommand('ls projects/', c).output).toEqual(['zorx']);
+    expect(runCommand('cat zorx', c).output.join(' ')).toContain('Tiny store.');
+    runCommand('open zorx', c);
+    expect(c.openApp).toHaveBeenCalledWith('projects');
+    expect(c.openProject).toHaveBeenCalledWith('zorxstatemanagement');
+  });
+
+  it('sets theme and wallpaper, and rejects unknown values', () => {
+    const c = { openApp: vi.fn(), setTheme: vi.fn(), setWallpaper: vi.fn(), content: full };
+    runCommand('theme dark', c);
+    expect(c.setTheme).toHaveBeenCalledWith('dark');
+    runCommand('wallpaper ember', c);
+    expect(c.setWallpaper).toHaveBeenCalledWith('ember');
+    expect(runCommand('wallpaper beige', c).output[0]).toMatch(/usage/);
+    expect(c.setWallpaper).toHaveBeenCalledTimes(1);
+  });
+
+  it('completes commands and arguments', () => {
+    expect(complete('neo', full).value).toBe('neofetch ');
+    expect(complete('open zo', full).value).toBe('open zorx ');
+    expect(complete('c', full).options).toEqual(['cat', 'clear']);
+    expect(complete('xyz', full)).toEqual({ value: 'xyz', options: [] });
   });
 });

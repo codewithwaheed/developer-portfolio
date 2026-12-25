@@ -3,6 +3,8 @@ import { isAppId, type AppId } from '../apps/registry';
 export interface DeepLink {
   app?: AppId;
   post?: string;
+  /** Project id; set by the /projects/<slug> route. */
+  project?: string;
 }
 
 /** Parses `?app=<AppId>` and `?post=<slug>`; a valid post always implies pensieve. */
