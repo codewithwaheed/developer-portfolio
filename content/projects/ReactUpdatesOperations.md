@@ -2,7 +2,7 @@
 date: '2018-05-01'
 title: 'Optimistic vs. Pessimistic Operations in React'
 github: ''
-external: 'https://blistabloc.com/'
+external: 'https://medium.com/@codewithwaheed/optimistic-vs-pessimistic-operations-in-react-60410234103f'
 tech:
   - React.js
   - Javascript

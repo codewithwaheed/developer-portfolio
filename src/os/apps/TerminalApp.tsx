@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PortfolioContent } from '@/content/types';
 import { useOS } from '../store';
-import { runCommand } from './terminal';
+import { setThemeMode, setWallpaper } from '../theme';
+import { ask } from '@/agent/client';
+import { complete, runCommand } from './terminal';
 
 const PROMPT = 'waheed@agentos ~ %';
 
@@ -31,7 +33,14 @@ export function TerminalApp({ content }: { content: PortfolioContent }) {
 
   function submit() {
     const input = value;
-    const result = runCommand(input, { openApp, content });
+    const result = runCommand(input, {
+      openApp,
+      openProject: useOS.getState().openProject,
+      setTheme: setThemeMode,
+      setWallpaper,
+      ask: (q) => void ask(q),
+      content,
+    });
     setLines((prev) => [
       ...(result.clear ? [] : prev),
       ...(result.clear ? [] : [{ prompt: PROMPT, text: input }]),
@@ -45,6 +54,18 @@ export function TerminalApp({ content }: { content: PortfolioContent }) {
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Enter') {
       submit();
+    } else if (e.key === 'Tab' && !e.shiftKey && value.trim()) {
+      // An empty prompt leaves Tab alone, so keyboard users can still move on.
+      e.preventDefault();
+      const { value: done, options } = complete(value, content);
+      setValue(done);
+      if (options.length) {
+        setLines((prev) => [
+          ...prev,
+          { prompt: PROMPT, text: value },
+          { text: options.join('  ') },
+        ]);
+      }
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (history.length === 0) return;

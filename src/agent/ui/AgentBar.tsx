@@ -261,7 +261,7 @@ export function AgentBar({
         aria-label="Send message"
         disabled={!value.trim()}
         onClick={() => submit(value)}
-        className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-white shadow-[0_4px_14px_rgba(110,75,255,0.35)] transition-[filter,opacity] hover:brightness-110 disabled:opacity-35 disabled:shadow-none"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--accent-solid)] text-white shadow-[0_4px_14px_rgba(110,75,255,0.35)] transition-[filter,opacity] hover:brightness-110 disabled:opacity-35 disabled:shadow-none"
       >
         <IconArrowUp aria-hidden size={17} stroke={2.4} />
       </button>
@@ -274,7 +274,7 @@ export function AgentBar({
   const driveButton = (
     <button
       type="button"
-      aria-label={driving ? 'Stop the agent' : 'Let the agent drive'}
+      aria-label={driving ? 'Stop the agent' : 'Auto-tour: let the agent drive'}
       title={driving ? 'Stop the tour' : 'Watch the agent open each app and walk you through them'}
       onClick={driving ? () => useAgent.getState().abort() : onTour}
       className="glass pointer-events-auto flex h-12 shrink-0 items-center gap-1.5 rounded-2xl border border-[var(--accent)] px-3.5 text-[12.5px] font-medium text-[var(--accent)] transition-colors hover:bg-[var(--accent-soft)]"
@@ -323,6 +323,8 @@ export function AgentBar({
       </div>
       <div
         ref={barRef}
+        role="region"
+        aria-label="Agent"
         data-agent-bar
         data-variant="bar"
         className="pointer-events-none fixed inset-x-0 bottom-[104px] z-[1000] flex flex-col items-center gap-2 px-4"
@@ -359,6 +361,8 @@ function AgentSheet({
   return (
     <motion.div
       ref={ref}
+      role="region"
+      aria-label="Agent"
       data-agent-bar
       data-variant="sheet"
       data-expanded={expanded}

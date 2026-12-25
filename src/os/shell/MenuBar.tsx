@@ -1,11 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { IconMoon, IconSun, IconVolume, IconVolumeOff } from '@tabler/icons-react';
+import { IconCheck, IconMoon, IconSun, IconVolume, IconVolumeOff } from '@tabler/icons-react';
 import { siteConfig } from '@/config/site';
 import { isMuted, setMuted, subscribeMuted } from '@/sound/sound';
 import { memory } from '@/agent/memory';
+import { appMeta } from '../apps/registry';
 import { useOS } from '../store';
 import { useTheme } from '../theme';
 import { formatClock, tzCity, visitorTimeZone } from './clock';
@@ -13,7 +21,7 @@ import { AvailabilityPill } from './AvailabilityPill';
 import { useNow } from './useNow';
 
 type MenuItem =
-  | { label: string; onSelect: () => void; disabled?: boolean }
+  | { label: string; onSelect: () => void; disabled?: boolean; checked?: boolean }
   | { label: string; href: string }
   | { separator: true };
 
@@ -38,7 +46,7 @@ export function MenuBar({ agentStatus = 'idle', onRestart = () => {} }: Props) {
         setAboutOpen(false);
       }
     };
-    const esc = (e: KeyboardEvent) => {
+    const esc = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpenMenu(null);
         setAboutOpen(false);
@@ -55,6 +63,70 @@ export function MenuBar({ agentStatus = 'idle', onRestart = () => {} }: Props) {
   const toggleMute = () => setMuted(!muted);
 
   const os = useOS.getState;
+  const windows = useOS((s) => s.windows);
+  const focused = useOS((s) => s.focused);
+  const focusedWindow = windows.find((w) => w.id === focused && !w.minimized);
+
+  // Arrow keys: up/down move inside a menu, left/right move between menus.
+  const navRef = useRef<HTMLElement>(null);
+  const focusFirst = useRef(false);
+  useEffect(() => {
+    if (!openMenu || !focusFirst.current) return;
+    focusFirst.current = false;
+    // Scoped to the opened menu: the one being left is still in the DOM, animating out.
+    navRef.current
+      ?.querySelector(`[data-menu="${openMenu}"]`)
+      ?.parentElement?.querySelector<HTMLElement>('[role="menuitem"]')
+      ?.focus();
+  }, [openMenu]);
+
+  const onMenuKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    const triggers = [...(navRef.current?.querySelectorAll<HTMLElement>('[data-menu]') ?? [])];
+    const at = triggers.findIndex((t) => t.parentElement?.contains(e.target as Node));
+    if (at < 0) return;
+    const items = [
+      ...(triggers[at].parentElement?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+    ];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const go = (el?: HTMLElement) => {
+      e.preventDefault();
+      el?.focus();
+    };
+    switch (e.key) {
+      case 'ArrowDown':
+        if (!openMenu) {
+          focusFirst.current = true;
+          setOpenMenu(triggers[at].dataset.menu ?? null);
+          return go();
+        }
+        return go(items[(i + 1) % items.length]);
+      case 'ArrowUp':
+        if (openMenu) go(items[(i <= 0 ? items.length : i) - 1]);
+        return;
+      case 'Home':
+        if (openMenu) go(items[0]);
+        return;
+      case 'End':
+        if (openMenu) go(items.at(-1));
+        return;
+      case 'ArrowRight':
+      case 'ArrowLeft': {
+        const step = e.key === 'ArrowRight' ? 1 : -1;
+        const next = triggers[(at + step + triggers.length) % triggers.length];
+        go(next);
+        if (openMenu) {
+          focusFirst.current = true;
+          setOpenMenu(next.dataset.menu ?? null);
+        }
+        return;
+      }
+      case 'Escape':
+        if (openMenu) go(triggers[at]);
+        return;
+      case 'Tab':
+        setOpenMenu(null);
+    }
+  };
   const menus: { id: string; label: ReactNode; name: string; items: MenuItem[] }[] = [
     {
       id: 'os',
@@ -78,14 +150,45 @@ export function MenuBar({ agentStatus = 'idle', onRestart = () => {} }: Props) {
       items: [
         { label: 'Open me.md', onSelect: () => os().openApp('me') },
         { label: 'Open resume.pdf', onSelect: () => os().openApp('resume') },
+      ],
+    },
+    {
+      id: 'window',
+      name: 'Window',
+      label: 'Window',
+      items: [
+        {
+          label: focusedWindow?.maximized ? 'Restore' : 'Maximize',
+          disabled: !focusedWindow,
+          onSelect: () => focusedWindow && os().toggleMaximize(focusedWindow.id),
+        },
+        {
+          label: 'Minimize',
+          disabled: !focusedWindow,
+          onSelect: () => focusedWindow && os().minimizeApp(focusedWindow.id),
+        },
+        {
+          label: 'Close',
+          disabled: !focusedWindow,
+          onSelect: () => focusedWindow && os().closeApp(focusedWindow.id),
+        },
         { separator: true },
         {
-          label: 'Close window',
-          onSelect: () => {
-            const f = os().focused;
-            if (f) os().closeApp(f);
-          },
+          label: 'Tidy up windows',
+          disabled: windows.length < 2,
+          onSelect: () => os().tidyWindows(),
         },
+        {
+          label: 'Show desktop',
+          disabled: windows.every((w) => w.minimized),
+          onSelect: () => os().minimizeAll(),
+        },
+        ...(windows.length ? [{ separator: true } as const] : []),
+        ...windows.map((w) => ({
+          label: appMeta[w.id].title,
+          checked: w.id === focused,
+          onSelect: () => os().focusApp(w.id),
+        })),
       ],
     },
     {
@@ -116,20 +219,30 @@ export function MenuBar({ agentStatus = 'idle', onRestart = () => {} }: Props) {
   useEffect(() => setVisitorTz(visitorTimeZone()), []);
   const clocks: { label: string; tz: string | undefined }[] = [
     siteConfig.homeTimezone,
-    { label: visitorTz ? tzCity(visitorTz) : 'Local', tz: undefined },
+    // A visitor in his own time zone needs only one clock.
+    ...(visitorTz === siteConfig.homeTimezone.tz
+      ? []
+      : [{ label: visitorTz ? tzCity(visitorTz) : 'Local', tz: undefined }]),
   ];
 
   return (
-    <div
+    <header
+      aria-label="Status bar"
       ref={barRef}
       className="glass fixed inset-x-0 top-0 z-[1100] flex h-7 items-center justify-between rounded-none border-x-0 border-t-0 px-2 text-[13px] select-none"
     >
-      <nav aria-label="Menu bar" className="flex items-center">
+      <nav
+        ref={navRef}
+        aria-label="Menu bar"
+        className="flex items-center"
+        onKeyDown={onMenuKeyDown}
+      >
         {menus.map((m) => (
           <div key={m.id} className="relative">
             <button
               type="button"
               aria-haspopup="menu"
+              data-menu={m.id}
               aria-expanded={openMenu === m.id}
               aria-label={m.name}
               onClick={() => setOpenMenu((o) => (o === m.id ? null : m.id))}
@@ -232,7 +345,7 @@ export function MenuBar({ agentStatus = 'idle', onRestart = () => {} }: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </header>
   );
 }
 
@@ -241,7 +354,7 @@ function MenuRow({ item, onDone }: { item: MenuItem; onDone: () => void }) {
     return <li role="separator" className="mx-2 my-1 h-px bg-[var(--fg-faint)] opacity-40" />;
   }
   const cls =
-    'flex h-7 w-full items-center rounded-md px-2.5 text-left text-[13px] transition-colors hover:bg-[var(--accent)] hover:text-white focus-visible:bg-[var(--accent)] focus-visible:text-white focus-visible:outline-none aria-disabled:pointer-events-none aria-disabled:opacity-40';
+    'flex h-7 w-full items-center rounded-md px-2.5 text-left text-[13px] transition-colors hover:bg-[var(--accent-solid)] hover:text-white focus-visible:bg-[var(--accent-solid)] focus-visible:text-white focus-visible:outline-none aria-disabled:pointer-events-none aria-disabled:opacity-40';
   return (
     <li role="none">
       {'href' in item ? (
@@ -261,6 +374,7 @@ function MenuRow({ item, onDone }: { item: MenuItem; onDone: () => void }) {
           }}
         >
           {item.label}
+          {item.checked && <IconCheck aria-hidden size={13} stroke={2.4} className="ml-auto" />}
         </button>
       )}
     </li>

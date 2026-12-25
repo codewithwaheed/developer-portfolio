@@ -2,7 +2,7 @@
 date: '2024-11-01'
 title: 'Publish Your First Package Using NPM and GitHub Actions'
 github: ''
-external: https://medium.com/@codewithwaheed/publish-your-first-package-using-npm-and-github-actions-e453ca9f9fd2'
+external: 'https://medium.com/@codewithwaheed/publish-your-first-package-using-npm-and-github-actions-e453ca9f9fd2'
 tech:
   - Github-Actions
   - CI/CD

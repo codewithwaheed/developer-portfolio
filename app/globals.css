@@ -9,11 +9,12 @@
 :root,
 [data-theme='light'] {
   --fg: #16142b;
-  --fg-muted: rgba(22, 20, 43, 0.58);
-  --fg-faint: rgba(22, 20, 43, 0.36);
+  --fg-muted: rgba(22, 20, 43, 0.78);
+  --fg-faint: rgba(22, 20, 43, 0.66);
 
-  --accent: #6e4bff; /* violet: the agent */
-  --accent-soft: rgba(110, 75, 255, 0.14);
+  --accent: #5b34f5; /* violet: the agent */
+  --accent-solid: #5b34f5; /* fills behind white text */
+  --accent-soft: rgba(91, 52, 245, 0.12);
   --ok: #12b886; /* mint: available */
   --think: #f59f00; /* amber: thinking */
   --danger: #f0466b;
@@ -47,10 +48,11 @@
 
 [data-theme='dark'] {
   --fg: #eeecff;
-  --fg-muted: rgba(238, 236, 255, 0.62);
-  --fg-faint: rgba(238, 236, 255, 0.36);
+  --fg-muted: rgba(238, 236, 255, 0.76);
+  --fg-faint: rgba(238, 236, 255, 0.6);
 
-  --accent: #9b82ff;
+  --accent: #a893ff;
+  --accent-solid: #6e4bff;
   --accent-soft: rgba(155, 130, 255, 0.18);
   --ok: #4ee6b4;
   --think: #ffc04d;
@@ -83,23 +85,59 @@
 /* Same dark tokens when JS is off and the system prefers dark. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    color-scheme: dark;
     --fg: #eeecff;
-    --fg-muted: rgba(238, 236, 255, 0.62);
-    --fg-faint: rgba(238, 236, 255, 0.36);
-    --accent: #9b82ff;
+    --fg-muted: rgba(238, 236, 255, 0.76);
+    --fg-faint: rgba(238, 236, 255, 0.6);
+    --accent: #a893ff;
+    --accent-solid: #6e4bff;
+    --accent-soft: rgba(155, 130, 255, 0.18);
     --ok: #4ee6b4;
     --think: #ffc04d;
+    --danger: #ff6b8b;
     --glass-bg: rgba(24, 21, 46, 0.52);
+    --glass-bg-strong: rgba(24, 21, 46, 0.7);
     --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-edge: rgba(0, 0, 0, 0.5);
+    --glass-shadow:
+      0 0 0 0.5px var(--glass-edge), 0 1px 0 rgba(255, 255, 255, 0.07) inset,
+      0 28px 70px -18px rgba(0, 0, 0, 0.62), 0 10px 26px -12px rgba(0, 0, 0, 0.5);
+    --glass-shadow-focus:
+      0 0 0 0.5px var(--glass-edge), 0 1px 0 rgba(255, 255, 255, 0.1) inset,
+      0 44px 100px -24px rgba(0, 0, 0, 0.75), 0 16px 36px -14px rgba(0, 0, 0, 0.6);
     --surface: rgba(16, 14, 32, 0.5);
     --solid-bg: #17142b;
+    --hover: rgba(255, 255, 255, 0.08);
+    --control: rgba(255, 255, 255, 0.07);
     --wall-base: #0b0a1d;
     --wall-a: #5a37ff;
     --wall-b: #1f5bff;
     --wall-c: #ff6a2b;
     --wall-d: #a62bd9;
     --wall-veil: rgba(8, 6, 24, 0.22);
+  }
+}
+
+/* Classic view: a plain sheet, no wallpaper. */
+.classic {
+  --rule: color-mix(in srgb, var(--fg) 14%, transparent);
+  background: var(--solid-bg);
+}
+html:has(.classic) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.classic) {
+    scroll-behavior: auto;
+  }
+}
+@media print {
+  .classic {
+    --fg: #000;
+    --fg-muted: #222;
+    --fg-faint: #444;
+    --accent: #000;
+    background: #fff;
+    font-size: 11pt;
   }
 }
 
@@ -157,12 +195,56 @@ ul:focus-visible {
   background: var(--solid-bg);
 }
 
+/* Thin, quiet scrollbars inside windows; the native ones eat width and break the glass. */
+.agentos-root * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fg) 24%, transparent) transparent;
+}
+
 /* Fields that draw their own focus ring on a wrapper: no second outline on the control. */
 .focus-bare:focus-visible {
   outline: none;
 }
 
 /* ---------------- Wallpaper ---------------- */
+
+/* Palettes a visitor can pick in Settings; "aurora" is the default set in the tokens above. */
+[data-wallpaper='lagoon'] {
+  --wall-a: #4fc3d9;
+  --wall-b: #6fa8ff;
+  --wall-c: #7be0b5;
+  --wall-d: #9ab8ff;
+}
+[data-wallpaper='ember'] {
+  --wall-a: #ff9a76;
+  --wall-b: #ffc56b;
+  --wall-c: #ff7a9c;
+  --wall-d: #d9a2ff;
+}
+[data-wallpaper='graphite'] {
+  --wall-a: #b9bdd1;
+  --wall-b: #cdd3e4;
+  --wall-c: #d6d1de;
+  --wall-d: #c3c9da;
+}
+[data-theme='dark'][data-wallpaper='lagoon'] {
+  --wall-a: #0b7f97;
+  --wall-b: #1c4fd6;
+  --wall-c: #0f8f68;
+  --wall-d: #3547c9;
+}
+[data-theme='dark'][data-wallpaper='ember'] {
+  --wall-a: #c2411c;
+  --wall-b: #b4690e;
+  --wall-c: #b3204d;
+  --wall-d: #7a2bb0;
+}
+[data-theme='dark'][data-wallpaper='graphite'] {
+  --wall-a: #343a52;
+  --wall-b: #2a3147;
+  --wall-c: #3a3446;
+  --wall-d: #2e3448;
+}
 
 .wallpaper {
   position: fixed;
@@ -179,7 +261,8 @@ ul:focus-visible {
 .wallpaper-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
+  /* Softness comes from the gradient's eased stops (Wallpaper.tsx), not filter: blur():
+     four screen-sized blurs cost close to a second of main-thread time on first paint. */
   opacity: 0.85;
   will-change: transform;
   animation: wall-drift var(--drift, 48s) ease-in-out infinite alternate;

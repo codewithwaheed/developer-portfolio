@@ -55,6 +55,20 @@ const BLOBS: Blob[] = [
   },
 ];
 
+/** Eased falloff, so the field looks blurred without paying for a real blur. */
+function softGradient(color: string): string {
+  const stops = [
+    [100, 0],
+    [87, 12],
+    [66, 24],
+    [42, 36],
+    [21, 48],
+    [7, 59],
+    [0, 70],
+  ].map(([alpha, at]) => `color-mix(in srgb, ${color} ${alpha}%, transparent) ${at}%`);
+  return `radial-gradient(circle at 50% 50%, ${stops.join(', ')})`;
+}
+
 export function Wallpaper({ thinking = false }: { thinking?: boolean }) {
   return (
     <div aria-hidden className="wallpaper" data-thinking={thinking}>
@@ -64,7 +78,7 @@ export function Wallpaper({ thinking = false }: { thinking?: boolean }) {
           className="wallpaper-blob"
           style={
             {
-              background: `radial-gradient(circle at 50% 50%, ${b.color}, transparent 68%)`,
+              background: softGradient(b.color),
               width: b.size,
               height: b.size,
               left: b.left,

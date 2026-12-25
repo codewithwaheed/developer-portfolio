@@ -34,6 +34,13 @@ const row = (company: string) =>
 afterEach(() => cleanup());
 
 describe('<ExperienceApp>', () => {
+  it('bolds figures but not version numbers or product names', () => {
+    const bullets = ['Moved v2 to EC2, 35% faster for 80K users and 10M+ requests'];
+    const { container } = render(<ExperienceApp jobs={[{ ...jobs[0], bullets }]} />);
+    const bold = [...container.querySelectorAll('li strong')].map((e) => e.textContent?.trim());
+    expect(bold).toEqual(['35%', '80K', '10M+']);
+  });
+
   it('shows process names and status', () => {
     render(<ExperienceApp jobs={jobs} />);
     expect(row('10Pearls')).toHaveTextContent('10pearls.staff');
@@ -42,18 +49,19 @@ describe('<ExperienceApp>', () => {
     expect(row('WebWrite')).toHaveTextContent('exited 0');
   });
 
-  it('expands a row to show bullets as log lines', async () => {
+  it('starts with the current role expanded, and expands others on click', async () => {
     const user = userEvent.setup();
     render(<ExperienceApp jobs={jobs} />);
-    expect(row('10Pearls')).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.queryByText(/micro frontends/)).toBeNull();
-    await user.click(row('10Pearls'));
     expect(row('10Pearls')).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText(/micro frontends/)).toBeVisible();
+    expect(row('WebWrite')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Shipped a CMS')).toBeNull();
+    await user.click(row('WebWrite'));
+    expect(row('WebWrite')).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('Shipped a CMS')).toBeVisible();
   });
 
-  it('shows the promotion path for a role with several titles', async () => {
-    const user = userEvent.setup();
+  it('shows the promotion path for a role with several titles', () => {
     render(
       <ExperienceApp
         jobs={[
@@ -65,7 +73,6 @@ describe('<ExperienceApp>', () => {
       />,
     );
     expect(screen.getByText('promoted')).toBeInTheDocument();
-    await user.click(row('10Pearls'));
     expect(screen.getByText('Senior Software Engineer')).toBeVisible();
   });
 });

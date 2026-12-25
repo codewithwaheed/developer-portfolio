@@ -1,7 +1,10 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import type { Project, ProjectTag } from '@/content/types';
-import { IconChevronLeft } from '@tabler/icons-react';
+import { projectLinks, projectPath } from '@/content/projectPage';
+import { IconCheck, IconChevronLeft, IconLink } from '@tabler/icons-react';
 import { useOS } from '../store';
 import { useIsMobile } from '../mobile/useIsMobile';
 import { filterProjects } from './projectsFilter';
@@ -38,17 +41,48 @@ function Row({ p, selected, roomy = false }: { p: Project; selected: boolean; ro
   );
 }
 
-function Detail({ p }: { p: Project }) {
-  const links = [
-    p.github && { label: 'GitHub', href: p.github },
-    p.external && { label: 'Live', href: p.external },
-    p.cta && { label: 'Article', href: p.cta },
-  ].filter(Boolean) as { label: string; href: string }[];
+/** Copies the project's own address, so a visitor can send one project to a colleague. */
+function CopyLink({ path }: { path: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(new URL(path, window.location.origin).href);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard blocked: go to the page, where the address bar has the link.
+      window.location.assign(path);
+    }
+  };
   return (
-    <article className="p-5">
+    <button
+      type="button"
+      onClick={copy}
+      className="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-[var(--control)] px-2.5 py-1 text-xs font-medium text-[var(--fg)] hover:bg-[var(--hover)]"
+    >
+      {copied ? <IconCheck aria-hidden size={14} /> : <IconLink aria-hidden size={14} />}
+      <span aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</span>
+    </button>
+  );
+}
+
+function Detail({ p }: { p: Project }) {
+  const links = projectLinks(p);
+  const path = projectPath(p);
+  return (
+    <article className="mx-auto max-w-3xl p-5">
       {p.cover && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.cover} alt={p.title} className="mb-4 w-full rounded-xl object-cover" />
+        <Image
+          src={p.cover}
+          alt={p.title}
+          width={1280}
+          height={720}
+          sizes="(max-width: 767px) 92vw, 640px"
+          className="mb-4 aspect-video w-full rounded-xl bg-[var(--control)] object-cover"
+        />
       )}
       <h2 className="text-lg font-semibold text-[var(--fg)]">{p.title}</h2>
       {p.company && <p className="text-xs text-[var(--fg-faint)]">{p.company}</p>}
@@ -66,8 +100,8 @@ function Detail({ p }: { p: Project }) {
           </li>
         ))}
       </ul>
-      {links.length > 0 && (
-        <div className="mt-4 flex gap-4 text-sm">
+      {(links.length > 0 || path) && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
           {links.map((l) => (
             <a
               key={l.label}
@@ -79,6 +113,7 @@ function Detail({ p }: { p: Project }) {
               {l.label}
             </a>
           ))}
+          {path && <CopyLink key={path} path={path} />}
         </div>
       )}
     </article>
@@ -138,7 +173,7 @@ export function ProjectsApp({ projects }: { projects: Project[] }) {
                 onClick={() => setProjectFilter({ ...filter, tag: on ? undefined : t })}
                 className={`rounded-full px-2.5 py-1 text-xs ${isMobile ? 'px-3.5 py-1.5 text-[13px]' : ''} ${
                   on
-                    ? 'bg-[var(--accent)] text-white'
+                    ? 'bg-[var(--accent-solid)] text-white'
                     : 'bg-[var(--control)] text-[var(--fg-muted)] hover:bg-[var(--hover)]'
                 }`}
               >

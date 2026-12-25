@@ -43,7 +43,7 @@ describe('utility apps', () => {
     expect(gh).toHaveAttribute('target', '_blank');
     expect(gh).toHaveAttribute('rel', 'noopener noreferrer');
     // LinkedIn is not repeated under Elsewhere.
-    expect(screen.queryByRole('link', { name: 'Linkedin' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'LinkedIn' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Resume' })).toHaveAttribute('href', '/resume.pdf');
   });
 
@@ -64,6 +64,31 @@ describe('utility apps', () => {
     expect(sw).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(sw);
     expect(sw).toHaveAttribute('aria-checked', 'false');
+  });
+
+  it('settings changes the wallpaper and theme for real, and remembers them', () => {
+    render(<SettingsApp skills={[]} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Appearance' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Ember' }));
+    expect(document.documentElement.dataset.wallpaper).toBe('ember');
+    expect(window.localStorage.getItem('agentos.wallpaper')).toBe('"ember"');
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    fireEvent.click(screen.getByRole('radio', { name: 'System' }));
+    expect(window.localStorage.getItem('agentos.theme')).toBe('null');
+    fireEvent.click(screen.getByRole('radio', { name: 'Aurora' }));
+    expect(document.documentElement.dataset.wallpaper).toBeUndefined();
+  });
+
+  it('consult always offers a direct link, and hides the blank frame until it loads', () => {
+    render(<ConsultApp />);
+    expect(screen.getByRole('link', { name: /new tab/ })).toHaveAttribute(
+      'href',
+      siteConfig.bookingUrl,
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    fireEvent.load(screen.getByTitle('Book a free consultation'));
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('consult iframe is titled and lazy', () => {

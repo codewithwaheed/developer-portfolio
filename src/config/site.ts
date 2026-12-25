@@ -16,12 +16,12 @@ export const siteConfig: {
   email: 'codewithwaheed2@gmail.com',
   socials: [
     { name: 'GitHub', url: 'https://github.com/codewithwaheed' },
-    { name: 'Linkedin', url: 'https://www.linkedin.com/in/codewithwaheed' },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/codewithwaheed' },
     { name: 'Instagram', url: 'https://www.instagram.com/wah_eed' },
     { name: 'Medium', url: 'https://medium.com/@codewithwaheed' },
-    { name: 'Leetcode', url: 'https://leetcode.com/u/codewithwaheed/' },
+    { name: 'LeetCode', url: 'https://leetcode.com/u/codewithwaheed/' },
   ],
-  homeTimezone: { label: 'LHR', abbr: 'PKT', tz: 'Asia/Karachi' },
+  homeTimezone: { label: 'Lahore', abbr: 'PKT', tz: 'Asia/Karachi' },
   workHours: { start: 15, end: 5 },
   availability: 'open',
   bookingUrl:

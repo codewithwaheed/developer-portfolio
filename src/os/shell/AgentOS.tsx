@@ -8,13 +8,16 @@ import type { AppId } from '../apps/registry';
 import { MeApp } from '../apps/MeApp';
 import { ExperienceApp } from '../apps/ExperienceApp';
 import { ProjectsApp } from '../apps/ProjectsApp';
-import { ResumeApp } from '../apps/ResumeApp';
-import { ConsultApp } from '../apps/ConsultApp';
-import { PensieveApp } from '../apps/PensieveApp';
-import { ContactApp } from '../apps/ContactApp';
-import { SettingsApp } from '../apps/SettingsApp';
-import { TerminalApp } from '../apps/TerminalApp';
-import { FourInARowApp } from '../apps/FourInARowApp';
+import {
+  ConsultApp,
+  ContactApp,
+  FourInARowApp,
+  PensieveApp,
+  preloadApps,
+  ResumeApp,
+  SettingsApp,
+  TerminalApp,
+} from '../apps/lazyApps';
 import { Wallpaper } from './Wallpaper';
 import { MenuBar } from './MenuBar';
 import { DesktopIcons } from './DesktopIcons';
@@ -150,11 +153,12 @@ export function AgentOS({
       initialDeepLink?.post && slugs.includes(initialDeepLink.post)
         ? { app: 'pensieve', post: initialDeepLink.post }
         : initialDeepLink?.app
-          ? { app: initialDeepLink.app }
+          ? { app: initialDeepLink.app, project: initialDeepLink.project }
           : {};
     const link = routeLink.app ? routeLink : parseDeepLink(window.location.search, slugs);
     const deepLink = link.app !== undefined;
     if (link.app) openApp(link.app);
+    if (link.project) useOS.getState().openProject(link.project);
     if (link.post) useOS.getState().openPost(link.post);
 
     const reducedMotion = prefersReducedMotion();
@@ -188,6 +192,8 @@ export function AgentOS({
     // The route's deep link only matters on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content.posts]);
+
+  useEffect(() => preloadApps(), []);
 
   // Each time the lock screen goes away, the agent opens me.md after a short pause, so
   // visitors meet Waheed first. Skipped if they already opened something or asked the

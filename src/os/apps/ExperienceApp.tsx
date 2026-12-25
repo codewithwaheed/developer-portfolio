@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type ReactNode } from 'react';
 import { IconChevronDown, IconTrendingUp } from '@tabler/icons-react';
+import Image from 'next/image';
 import type { Job } from '@/content/types';
 import { formatUptime, isCurrent } from '@/content/uptime';
 
@@ -14,9 +15,9 @@ const TINTS: [string, string][] = [
   ['#fcd34d', '#f59e0b'],
 ];
 
-/** Make the numbers in a bullet ("35%", "10 million", "15,000+") stand out. */
+/** Make the numbers in a bullet ("35%", "10 million", "15,000+") stand out, not "v2" or "EC2". */
 function emphasize(text: string): ReactNode[] {
-  return text.split(/(\d[\d,.]*\s?(?:%|\+|million|k\b|x\b)?\+?)/gi).map((part, i) =>
+  return text.split(/((?<![\w.,])\d[\d,.]*\s?(?:%|\+|million|[kmx]\b)?\+?)/gi).map((part, i) =>
     i % 2 === 1 ? (
       <strong key={i} className="font-semibold text-[var(--fg)]">
         {part}
@@ -60,11 +61,14 @@ function CareerPath({ roles }: { roles: NonNullable<Job['roles']> }) {
 }
 
 export function ExperienceApp({ jobs }: { jobs: Job[] }) {
-  const [open, setOpen] = useState<string | null>(null);
+  // The current role starts expanded: it is what most visitors came to read.
+  const [open, setOpen] = useState<string | null>(
+    () => jobs.find((j) => isCurrent(j.range))?.slug ?? null,
+  );
   const now = new Date();
 
   return (
-    <div className="h-full overflow-auto p-4">
+    <div className="h-full overflow-auto px-[max(16px,calc(50%-380px))] py-4">
       <ul className="flex flex-col gap-3">
         {jobs.map((j, idx) => {
           const running = isCurrent(j.range);
@@ -82,8 +86,7 @@ export function ExperienceApp({ jobs }: { jobs: Job[] }) {
                 className="flex w-full items-center gap-3.5 p-3.5 text-left transition-colors hover:bg-[var(--hover)]"
               >
                 {j.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <Image
                     src={j.logo}
                     alt={`${j.company} logo`}
                     width={44}

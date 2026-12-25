@@ -7,6 +7,7 @@ import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import rehypePrettyCode from 'rehype-pretty-code';
 import rehypeStringify from 'rehype-stringify';
+import { projectPath } from './projectPage';
 import type { About, Job, PortfolioContent, Post, Project, ProjectTag } from './types';
 
 const contentDir = () => path.join(process.cwd(), 'content');
@@ -154,6 +155,11 @@ export function getContent(): Promise<PortfolioContent> {
     return { about, jobs, projects, posts };
   })();
   return cache;
+}
+
+export async function getProjectBySlug(slug: string): Promise<Project | null> {
+  const { projects } = await getContent();
+  return projects.find((p) => projectPath(p) === `/projects/${slug}`) ?? null;
 }
 
 export async function getPost(slug: string): Promise<Post | null> {

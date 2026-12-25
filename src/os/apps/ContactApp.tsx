@@ -36,7 +36,7 @@ export function ContactApp() {
   }
 
   return (
-    <div className="h-full overflow-auto p-5">
+    <div className="h-full overflow-auto px-[max(20px,calc(50%-340px))] py-5">
       <h1 className="text-lg font-semibold text-[var(--fg)]">Get in touch</h1>
       <p className="mt-1 text-sm text-[var(--fg-muted)]">
         LinkedIn and email are the fastest ways to reach me.
@@ -66,7 +66,7 @@ export function ContactApp() {
         )}
 
         <div className="flex items-center gap-3 rounded-2xl bg-[var(--control)] p-3.5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent)] text-white">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--accent-solid)] text-white">
             <IconMail aria-hidden size={22} stroke={1.8} />
           </span>
           <a href={`mailto:${siteConfig.email}`} className="min-w-0 flex-1 hover:underline">

@@ -181,7 +181,7 @@ export function FourInARowApp() {
 
   return (
     <div className="flex h-full flex-col gap-3 p-4 select-none">
-      <header className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-lg font-semibold text-[var(--fg)]">Four in a Row</h1>
           <p className="text-xs text-[var(--fg-muted)]">
@@ -210,7 +210,7 @@ export function FourInARowApp() {
               onClick={() => setDifficulty(d)}
               className={`rounded-full px-3 py-1 capitalize transition-colors ${
                 saved.difficulty === d
-                  ? 'bg-[var(--accent)] text-white'
+                  ? 'bg-[var(--accent-solid)] text-white'
                   : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
               }`}
             >
@@ -218,7 +218,7 @@ export function FourInARowApp() {
             </button>
           ))}
         </div>
-      </header>
+      </div>
 
       <div
         className="flex min-h-0 flex-1 items-center justify-center"
@@ -298,7 +298,7 @@ export function FourInARowApp() {
             <button
               type="button"
               onClick={() => openApp('projects')}
-              className="rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-medium text-white"
+              className="rounded-full bg-[var(--accent-solid)] px-3.5 py-1.5 text-xs font-medium text-white"
             >
               See how I&apos;m built
             </button>

@@ -1,14 +1,16 @@
+import Image from 'next/image';
 import type { About } from '@/content/types';
 import { siteConfig } from '@/config/site';
 
 export function MeApp({ about }: { about: About }) {
   return (
-    <div className="h-full overflow-auto p-6">
+    <div className="h-full overflow-auto px-[max(24px,calc(50%-340px))] py-6">
       <div className="flex items-center gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={about.photo}
           alt={siteConfig.name}
+          width={80}
+          height={80}
           className="size-20 rounded-2xl object-cover shadow-md"
         />
         <div>
